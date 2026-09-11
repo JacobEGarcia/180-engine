@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE 180 ENGINE</title>
+<style>
+:root{--bg:#0b0b0c;--panel:#111112;--line:#242426;--ink:#f0ede6;--dim:#86837c;--accent:#c8b48a;--good:#7ba05b;--bad:#b0503c}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0}
+html,body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);padding:20px 28px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:21px;letter-spacing:.32em}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.stats{display:flex;gap:22px;font-size:12px}
+.stat b{display:block;font-size:16px;font-weight:600}
+.stat span{font-size:10px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+nav{display:flex;border-bottom:1px solid var(--line);padding:0 28px}
+nav button{border:none;border-bottom:2px solid transparent;padding:12px 20px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);background:none;cursor:pointer}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
+main{max-width:1080px;margin:0 auto;padding:28px}
+.panel{background:var(--panel);border:1px solid var(--line);margin-bottom:24px}
+.panel h2{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;background:none;border:1px solid var(--line);color:var(--ink);padding:9px 16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;transition:border-color .15s,color .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);color:#0b0b0c;border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.35;cursor:default}
+input[type=text],input[type=date]{background:#0a0a0b;border:1px solid var(--line);color:var(--ink);padding:9px 12px;font:inherit;font-size:14px}
+input:focus{outline:none;border-color:var(--accent)}
+.addrow{display:flex;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.addrow input{flex:1}
+.task{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.task:last-child{border-bottom:none}
+.task .t{flex:1}
+.task .t.done{text-decoration:line-through;color:var(--dim)}
+.task button{padding:5px 10px;font-size:10px}
+.bosstag{font-size:9px;letter-spacing:.18em;color:var(--accent);border:1px solid var(--accent);padding:2px 6px;text-transform:uppercase}
+.substeps{margin-left:24px;font-size:12px;color:var(--dim)}
+.substeps div{padding:3px 0;cursor:pointer}
+.substeps div.done{text-decoration:line-through}
+.clock{font-family:ui-monospace,monospace;font-size:26px;color:var(--accent);text-align:center;padding:22px 0 6px}
+.clocklbl{text-align:center;font-size:10px;letter-spacing:.25em;color:var(--dim);text-transform:uppercase;padding-bottom:18px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.day{background:var(--panel);padding:14px 8px;text-align:center;font-size:11px;min-height:84px}
+.day .d{font-family:ui-monospace,monospace;font-size:13px;margin-bottom:6px}
+.day .mark{font-size:15px}
+.day.today{outline:1px solid var(--accent);outline-offset:-1px}
+.dim2{color:var(--dim)}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;gap:3px;padding:20px 18px;justify-content:start;overflow-x:auto}
+.cell{width:14px;height:14px;background:#19191b;border:1px solid #1f1f21}
+.cell.l1{background:#3a3226}.cell.l2{background:#6b5a38}.cell.l3{background:#9c8250}.cell.l4{background:var(--accent)}
+.legend{display:flex;gap:6px;align-items:center;font-size:10px;color:var(--dim);padding:0 18px 16px;letter-spacing:.14em;text-transform:uppercase}
+.arcwrap{padding:20px 18px}
+.arcbar{position:relative;height:44px;border:1px solid var(--line);margin:22px 0 10px;background:#0a0a0b}
+.arcfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.85}
+.milestone{position:absolute;top:-8px;width:1px;height:60px;background:var(--dim);cursor:pointer}
+.milestone:hover{background:var(--accent)}
+.milestone .mlbl{position:absolute;top:-20px;left:-4px;font-size:10px;color:var(--dim);font-family:ui-monospace,monospace}
+.miledit{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.miledit .mi{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim)}
+.miledit input{width:180px;font-size:12px;padding:6px 8px}
+.arcdays{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);font-family:ui-monospace,monospace}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px}
+.kv{padding:12px 18px;font-size:13px;line-height:2}
+.kv b{font-family:ui-monospace,monospace;float:right}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);color:var(--accent);padding:12px 22px;font-size:13px;letter-spacing:.08em;display:none;z-index:9}
+.confetti{position:fixed;top:-10px;width:2px;height:12px;background:var(--accent);z-index:8;pointer-events:none;animation:cf 1.6s ease-in forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(40deg);opacity:0}}
+footer{text-align:center;color:var(--dim);font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>THE 180 <em>ENGINE</em></h1>
+    <div class="sub" id="arcSub">Day 1 of 180</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b class="mono" id="sXP">0</b><span>Points</span></div>
+    <div class="stat"><b class="mono" id="sLevel">1</b><span>Level</span></div>
+    <div class="stat"><b class="mono" id="sStreak">0</b><span>Night streak</span></div>
+    <div class="stat"><b class="mono" id="sFreeze">0</b><span>Streak freezes</span></div>
+  </div>
+</header>
+<nav>
+  <button data-tab="today" class="on">Tonight</button>
+  <button data-tab="week">The week</button>
+  <button data-tab="arc">180-day arc</button>
+  <button data-tab="records">Records</button>
+</nav>
+<main>
+  <section id="tab-today">
+    <div class="panel">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="clocklbl">until midnight - clear the list before it runs out</div>
+    </div>
+    <div class="panel">
+      <h2>Tonight's list <span><button id="btnClear" class="primary" style="padding:6px 12px">Night cleared</button></span></h2>
+      <div class="addrow">
+        <input type="text" id="taskInput" placeholder="What gets done tonight" maxlength="90">
+        <button id="btnBoss" title="Boss task: needs 3 sub-steps">Boss</button>
+        <button id="btnAdd">Add</button>
+      </div>
+      <div id="taskList"></div>
+    </div>
+    <div class="panel">
+      <h2>Export</h2>
+      <div class="rowbtns">
+        <button id="btnExport">Download tonight's cleared list</button>
+        <button id="btnFreeze">Buy streak freeze (150 pts)</button>
+      </div>
+    </div>
+  </section>
+  <section id="tab-week" style="display:none">
+    <div class="panel">
+      <h2>The last seven nights</h2>
+      <div class="week" id="weekGrid"></div>
+    </div>
+  </section>
+  <section id="tab-arc" style="display:none">
+    <div class="panel">
+      <h2>The big picture</h2>
+      <div class="arcwrap">
+        <div style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--dim);flex-wrap:wrap">
+          Arc start <input type="date" id="arcStart">
+          <span id="arcInfo"></span>
+        </div>
+        <div class="arcbar" id="arcBar"><div class="arcfill" id="arcFill"></div></div>
+        <div class="arcdays"><span>DAY 1</span><span>DAY 90</span><span>DAY 180</span></div>
+        <div class="miledit" id="milestones"></div>
+      </div>
+    </div>
+  </section>
+  <section id="tab-records" style="display:none">
+    <div class="panel">
+      <h2>Points per night - last 15 weeks</h2>
+      <div class="heat" id="heat"></div>
+      <div class="legend"><span>less</span><span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span><span>more</span></div>
+    </div>
+    <div class="panel">
+      <h2>All time</h2>
+      <div class="kv" id="alltime"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<footer>The 180 Engine &mdash; ten years in six months, one night at a time</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DAY=86400000;
+function dkey(d){return d.toISOString().slice(0,10);}
+function todayKey(){return dkey(new Date());}
+const DEF={tasks:[],xp:0,level:1,streak:0,bestStreak:0,freezes:0,days:{},arcStart:todayKey(),milestones:{30:'',60:'',90:'',120:'',150:'',180:''},lastOpen:todayKey(),stats:{cleared:0,done:0,bosses:0}};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('engine180')||'{}'));S.stats=Object.assign({},DEF.stats,S.stats||{});S.milestones=Object.assign({},DEF.milestones,S.milestones||{});}catch(e){S=Object.assign({},DEF);}
+function save(){localStorage.setItem('engine180',JSON.stringify(S));}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600);}
+function beep(f,d,type,g){try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),v=c.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.value=g||.05;o.connect(v);v.connect(c.destination);o.start();v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+(d||.1));o.stop(c.currentTime+(d||.1));}catch(e){}}
+function confetti(){for(let i=0;i<40;i++){const s=document.createElement('div');s.className='confetti';s.style.left=(Math.random()*100)+'vw';s.style.animationDelay=(Math.random()*.4)+'s';if(Math.random()<.5)s.style.background='var(--ink)';document.body.appendChild(s);setTimeout(()=>s.remove(),2200);}}
+function addXP(n){S.xp+=n;while(S.xp>=S.level*120){S.xp-=S.level*120;S.level++;toast('Level '+S.level);beep(880,.2);}}
+function dayRec(k){return S.days[k]||{points:0,cleared:false,boss:0};}
+function notePoints(k,n,boss){const r=dayRec(k);r.points+=n;if(boss)r.boss=(r.boss||0)+1;S.days[k]=r;}
+
+/* midnight rollover: score yesterday */
+(function rollover(){
+ const tk=todayKey();
+ if(S.lastOpen!==tk){
+  const y=dkey(new Date(Date.now()-DAY));
+  const hadTasks=S.tasks.length>0;
+  const allDone=hadTasks&&S.tasks.every(t=>t.done);
+  const yrec=dayRec(y);
+  if(hadTasks){
+   if(allDone){yrec.cleared=true;}
+   else if(S.freezes>0&&S.streak>0){S.freezes--;toast('Streak freeze spent - streak survives');}
+   else if(S.streak>0){S.streak=0;toast('Streak lost. Tonight starts a new one.');}
+  }
+  S.days[y]=yrec;
+  S.tasks=S.tasks.filter(t=>!t.done);
+  S.tasks.forEach(t=>{t.done=false;t.subs=null;t.subsDone=0;});
+  S.lastOpen=tk;save();
+ }
+})();
+
+let bossNext=false;
+function render(){
+ $('sXP').textContent=S.xp;$('sLevel').textContent=S.level;
+ $('sStreak').textContent=S.streak;$('sFreeze').textContent=S.freezes;
+ const start=new Date(S.arcStart+'T12:00:00');
+ const dayN=Math.min(180,Math.max(1,Math.floor((Date.now()-start.getTime())/DAY)+1));
+ $('arcSub').textContent='Day '+dayN+' of 180';
+ $('arcFill').style.width=(dayN/180*100)+'%';
+ $('arcInfo').textContent='Day '+dayN+' / 180 - '+(180-dayN)+' nights left';
+ $('arcStart').value=S.arcStart;
+ const tl=$('taskList');tl.innerHTML='';
+ if(!S.tasks.length)tl.innerHTML='<div class="task"><span class="t dim2">An empty list is a lost night.</span></div>';
+ S.tasks.forEach((t,i)=>{
+  const d=document.createElement('div');d.className='task';
+  const tag=t.boss?'<span class="bosstag">Boss</span>':'';
+  d.innerHTML='<span class="t'+(t.done?' done':'')+'">'+tag+'</span>';
+  d.querySelector('.t').appendChild(document.createTextNode(t.text));
+  const b=document.createElement('button');
+  b.textContent=t.boss?(t.subsDone||0)+'/3':(t.done?'Undo':'Done');
+  b.disabled=t.done&&!t.boss?false:false;
+  b.onclick=()=>{
+   if(t.boss){
+    if(!t.done){t.subsDone=(t.subsDone||0)+1;beep(520+(t.subsDone*80),.08);
+     if(t.subsDone>=3){t.done=true;S.stats.done++;S.stats.bosses++;notePoints(todayKey(),40,true);addXP(40);confetti();toast('Boss cleared: +40');}
+    }else{t.done=false;t.subsDone=0;}
+   }else{
+    t.done=!t.done;
+    if(t.done){S.stats.done++;notePoints(todayKey(),15,false);addXP(15);beep(640,.08);}
+    else{notePoints(todayKey(),-15,false);S.xp=Math.max(0,S.xp-15);}
+   }
+   save();render();
+  };
+  const x=document.createElement('button');x.textContent='X';
+  x.onclick=()=>{S.tasks.splice(i,1);save();render();};
+  d.appendChild(b);d.appendChild(x);tl.appendChild(d);
+  if(t.boss&&!t.done){
+   const ss=document.createElement('div');ss.className='substeps';
+   for(let j=0;j<3;j++){const sdiv=document.createElement('div');sdiv.className=j<(t.subsDone||0)?'done':'';sdiv.textContent='— sub-step '+(j+1);ss.appendChild(sdiv);}
+   tl.appendChild(ss);
+  }
+ });
+ /* week grid */
+ const wg=$('weekGrid');wg.innerHTML='';
+ const names=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+ for(let i=6;i>=0;i--){
+  const d=new Date(Date.now()-i*DAY);const k=dkey(d);const r=dayRec(k);
+  const cell=document.createElement('div');cell.className='day'+(i===0?' today':'');
+  cell.innerHTML='<div class="d dim2">'+names[d.getDay()]+' '+d.getDate()+'</div><div class="mark">'+(r.cleared?'<span style="color:var(--accent)">■</span>':(r.points>0?'<span style="color:var(--good)">·</span>':'<span class="dim2">—</span>'))+'</div><div class="dim2 mono">'+r.points+' pts</div>';
+  wg.appendChild(cell);
+ }
+ /* heatmap */
+ const heat=$('heat');heat.innerHTML='';
+ const startD=new Date(Date.now()-104*DAY);
+ const offset=startD.getDay();
+ const gridStart=new Date(startD.getTime()-offset*DAY);
+ const today=new Date();
+ for(let d=new Date(gridStart);d<=today;d.setDate(d.getDate()+1)){
+  const r=dayRec(dkey(d));const c=document.createElement('span');
+  const p=r.points;
+  c.className='cell'+(p===0?'':p<15?' l1':p<40?' l2':p<80?' l3':' l4');
+  c.title=dkey(d)+': '+p+' pts';
+  heat.appendChild(c);
+ }
+ /* milestones */
+ const ms=$('milestones');ms.innerHTML='';
+ [30,60,90,120,150,180].forEach(m=>{
+  const wrap=document.createElement('div');wrap.className='mi';
+  wrap.innerHTML='<span class="mono">D'+m+'</span>';
+  const inp=document.createElement('input');inp.type='text';inp.placeholder='milestone';
+  inp.value=S.milestones[m]||'';
+  inp.onchange=()=>{S.milestones[m]=inp.value;save();drawMilestones();};
+  wrap.appendChild(inp);ms.appendChild(wrap);
+ });
+ drawMilestones();
+ $('alltime').innerHTML=
+  '<div>Nights fully cleared <b>'+S.stats.cleared+'</b></div>'+
+  '<div>Tasks done <b>'+S.stats.done+'</b></div>'+
+  '<div>Boss tasks beaten <b>'+S.stats.bosses+'</b></div>'+
+  '<div>Best streak <b>'+S.bestStreak+'</b></div>';
+}
+function drawMilestones(){
+ document.querySelectorAll('.milestone').forEach(e=>e.remove());
+ const bar=$('arcBar');
+ [30,60,90,120,150,180].forEach(m=>{
+  const el=document.createElement('div');el.className='milestone';
+  el.style.left=(m/180*100)+'%';
+  el.innerHTML='<span class="mlbl">'+m+'</span>';
+  const lbl=S.milestones[m];
+  el.title='Day '+m+(lbl?': '+lbl:'');
+  bar.appendChild(el);
+ });
+}
+$('btnAdd').onclick=()=>{
+ const v=$('taskInput').value.trim();if(!v)return;
+ S.tasks.push({text:v,done:false,boss:bossNext,subsDone:0});
+ bossNext=false;$('btnBoss').style.borderColor='';$('btnBoss').style.color='';
+ $('taskInput').value='';save();render();beep(520,.06);
+};
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnAdd').click();});
+$('btnBoss').onclick=()=>{
+ bossNext=!bossNext;
+ $('btnBoss').style.borderColor=bossNext?'var(--accent)':'';
+ $('btnBoss').style.color=bossNext?'var(--accent)':'';
+};
+$('btnClear').onclick=()=>{
+ const open=S.tasks.filter(t=>!t.done);
+ if(!S.tasks.length){toast('Nothing on the list tonight');return;}
+ if(open.length){toast(open.length+' task'+(open.length>1?'s':'')+' still open');return;}
+ S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);S.stats.cleared++;
+ const bonus=50+S.streak*5;addXP(bonus);notePoints(todayKey(),bonus,false);
+ const r=dayRec(todayKey());r.cleared=true;S.days[todayKey()]=r;
+ confetti();beep(660,.12);setTimeout(()=>beep(880,.15),140);setTimeout(()=>beep(1100,.25),300);
+ toast('Night cleared. Streak '+S.streak+'. +'+bonus+' pts');
+ save();render();
+};
+$('btnFreeze').onclick=()=>{
+ if(S.xp<150){toast('Need 150 points');return;}
+ S.xp-=150;S.freezes++;beep(440,.1);toast('Streak freeze banked');save();render();
+};
+$('btnExport').onclick=()=>{
+ const k=todayKey();
+ const lines=['THE 180 ENGINE — '+k,'Streak: '+S.streak+' nights','', 'Cleared tonight:'];
+ S.tasks.filter(t=>t.done).forEach(t=>lines.push('[x] '+t.text));
+ S.tasks.filter(t=>!t.done).forEach(t=>lines.push('[ ] '+t.text+'  (carried over)'));
+ const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='180-engine-'+k+'.txt';a.click();
+};
+$('arcStart').onchange=e=>{S.arcStart=e.target.value||todayKey();save();render();};
+document.querySelectorAll('nav button').forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  ['today','week','arc','records'].forEach(t=>$('tab-'+t).style.display=t===b.dataset.tab?'':'none');
+  if(b.dataset.tab==='records'||b.dataset.tab==='week')render();
+ };
+});
+function tick(){
+ const now=new Date();const mid=new Date(now);mid.setHours(24,0,0,0);
+ let s=Math.floor((mid-now)/1000);
+ const h=String(Math.floor(s/3600)).padStart(2,'0'),m=String(Math.floor(s%3600/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
+ $('clock').textContent=h+':'+m+':'+ss;
+}
+setInterval(tick,1000);tick();
+render();
+</script>
+</body>
+</html>
